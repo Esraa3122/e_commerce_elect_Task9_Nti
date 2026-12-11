@@ -8,7 +8,7 @@ class CatalogSelections {
   CatalogSelections(this._read, this._write);
   final String? Function(String) _read;
   final Future<bool> Function(String, String) _write;
-  Future<void> _pending = Future.value();
+  Future<void>? _pending;
 
   String _key(String owner) => 'catalog.selections.v1.$owner';
 
@@ -30,7 +30,7 @@ class CatalogSelections {
     int quantityChange = 0,
     bool? favorite,
   }) {
-    final operation = _pending.then((_) async {
+    final operation = (_pending ?? Future<void>.value()).then((_) async {
       final entries = _entries(owner);
       final previous = entries[product.id] as Map<String, dynamic>?;
       final quantity = ((previous?['quantity'] as int? ?? 0) + quantityChange);
@@ -50,8 +50,11 @@ class CatalogSelections {
         throw StateError('Could not save your selection.');
       }
     });
-    _pending = operation.catchError((Object _) {});
-    return operation;
+    final tail = operation.catchError((Object _) {});
+    _pending = tail;
+    return operation.whenComplete(() {
+      if (identical(_pending, tail)) _pending = null;
+    });
   }
 
   List<ModelCaerts> bag(String owner) => [
