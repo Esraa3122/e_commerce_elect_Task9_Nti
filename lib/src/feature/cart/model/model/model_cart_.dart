@@ -1,29 +1,29 @@
-class ModelCaerts {
-  final String id;
+import 'package:e_commerce_elect/src/core/shopping/shop_product.dart';
+
+class ModelCaerts extends ShopProduct {
   final num quantity;
   final num totalPrice;
   final String status;
-  final String image;
-  final String name;
-  final num price;
 
   ModelCaerts({
-    required this.id,
+    super.fromCatalog,
+    required super.id,
     required this.quantity,
     required this.totalPrice,
     required this.status,
-    required this.image,
-    required this.name,
-    required this.price,
+    required super.image,
+    required super.name,
+    required super.price,
   });
   factory ModelCaerts.fromJson(Map<String, dynamic> jsonData) {
     return ModelCaerts(
-        id: jsonData['_id'],
-        quantity: jsonData["quantity"],
-        totalPrice: jsonData["totalPrice"],
-        status: jsonData["status"],
-        image: jsonData["image"],
-        name: jsonData["name"],
-        price: jsonData["price"]);
+      id: jsonData['_id'],
+      quantity: jsonData["quantity"],
+      totalPrice: jsonData["totalPrice"],
+      status: jsonData["status"],
+      image: jsonData["image"],
+      name: jsonData["name"],
+      price: jsonData["price"],
+    );
   }
 }
