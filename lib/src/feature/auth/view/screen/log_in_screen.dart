@@ -4,7 +4,6 @@ import 'package:e_commerce_elect/src/feature/auth/cubit/auth_state.dart';
 import 'package:e_commerce_elect/src/feature/auth/view/screen/sign_up_screen.dart';
 import 'package:e_commerce_elect/src/feature/auth/view/widget/custom_button_auth.dart';
 import 'package:e_commerce_elect/src/feature/auth/view/widget/text_form_field.dart';
-import 'package:e_commerce_elect/src/feature/profile/view/screen/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -57,10 +56,7 @@ class _LogInScreenState extends State<LogInScreen> {
                   backgroundColor: Colors.green,
                 ),
               );
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              );
+              Navigator.pop(context, true);
             }
           },
           builder: (context, state) {

@@ -1,57 +1,62 @@
-import 'package:e_commerce_elect/src/feature/fav/cubit/fav_cubit.dart';
-import 'package:e_commerce_elect/src/feature/fav/cubit/fav_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:e_commerce_elect/src/core/widget/catalog_view.dart';
+import 'package:e_commerce_elect/src/feature/fav/cubit/fav_cubit.dart';
+import 'package:e_commerce_elect/src/feature/fav/cubit/fav_state.dart';
 
 class FavScreen extends StatelessWidget {
   const FavScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => FavCubit()..getAllFav(),
+      create: (_) => FavCubit()..getAllFav(),
       child: Scaffold(
-        appBar: AppBar(title: const Text("Fav")),
+        appBar: AppBar(title: const Text('Favorites')),
         body: BlocBuilder<FavCubit, FavState>(
           builder: (context, state) {
-            if (state is Favget) {
-              return ListView.builder(
-                itemCount: state.favorites.length,
-                itemBuilder: (context, index) {
-                  return Card(
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundImage: NetworkImage(
-                          state.favorites[index].image,
-                        ),
-                      ),
-                      title: Text(state.favorites[index].name),
-                      subtitle: Text(state.favorites[index].price.toString()),
-                      trailing: IconButton(
-                        onPressed: () {
-                          FavCubit.get(context).removeFromFavCubit(
-                            productId: state.favorites[index].id,
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.delete_forever,
-                          color: Colors.red,
-                        ),
-                      ),
+            if (state is FavFailure)
+              return StoreMessage(
+                icon: Icons.cloud_off,
+                title: 'Favorites unavailable',
+                detail: 'Check your connection and try again.',
+                onRetry: context.read<FavCubit>().getAllFav,
+              );
+            if (state is! Favget)
+              return const Center(child: CircularProgressIndicator());
+            if (state.favorites.isEmpty)
+              return const StoreMessage(
+                icon: Icons.favorite_border,
+                title: 'No saved items yet',
+                detail: 'Tap the heart on a laptop to save it here.',
+              );
+            return ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: state.favorites.length,
+              separatorBuilder: (_, index) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final item = state.favorites[index];
+                return Card(
+                  color: Colors.white,
+                  elevation: 0,
+                  child: ListTile(
+                    leading: SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: StoreImage(item.image),
                     ),
-                  );
-                },
-              );
-            }
-            if (state is FavFailure) {
-              return Center(
-                child: TextButton(
-                  onPressed: context.read<FavCubit>().getAllFav,
-                  child: const Text('Could not load favorites. Tap to retry.'),
-                ),
-              );
-            }
-            return const Center(child: CircularProgressIndicator());
+                    title: Text(item.name),
+                    subtitle: Text(item.price.toStringAsFixed(2)),
+                    trailing: IconButton(
+                      tooltip: 'Remove from favorites',
+                      icon: const Icon(Icons.favorite),
+                      onPressed: () => context
+                          .read<FavCubit>()
+                          .removeFromFavCubit(productId: item.id),
+                    ),
+                  ),
+                );
+              },
+            );
           },
         ),
       ),

@@ -23,6 +23,14 @@ class Cash {
     return id;
   }
 
+  static Future<void> clearSession() async {
+    for (final key in ['token', 'esraa', 'session']) {
+      if (_preferences.containsKey(key) && !await _preferences.remove(key)) {
+        throw StateError('Could not clear the session.');
+      }
+    }
+  }
+
   static Future<void> saveSession(String token, String nationalId) async {
     final saved = await _preferences.setStringList('session', [
       token,

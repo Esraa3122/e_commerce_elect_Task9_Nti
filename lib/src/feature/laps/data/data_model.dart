@@ -1,28 +1,16 @@
-import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:e_commerce_elect/src/feature/laps/model/model.dart';
 
 class LapDataCat {
   final Dio dio = Dio();
-  getAlLLap() async {
-    var repo = await dio.get("https://elwekala.onrender.com/product/Laptops");
-    try {
-      if (repo.statusCode == 200) {
-        List repoData = repo.data["product"];
-        List<ModelLapCategory> listLap = repoData
-            .map((lap) => ModelLapCategory.fromJson(lap))
-            .toList();
-
-        return listLap;
-      }
-    } on DioException catch (error) {
-      if (error.response != null) {
-        // print(error.response!.data);
-        log(error.response!.data.toString());
-        return error.response!.data;
-      }
-    }
-    throw Exception("");
+  Future<List<ModelLapCategory>> getAlLLap() async {
+    final response = await dio.get<Map<String, dynamic>>(
+      'https://elwekala.onrender.com/product/Laptops',
+    );
+    final products = response.data!['product'] as List;
+    return products
+        .cast<Map<String, dynamic>>()
+        .map(ModelLapCategory.fromJson)
+        .toList();
   }
 }

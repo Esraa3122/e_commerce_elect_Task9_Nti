@@ -1,7 +1,6 @@
 import 'package:e_commerce_elect/src/core/widget/validat.dart';
 import 'package:e_commerce_elect/src/feature/auth/cubit/auth_cubit.dart';
 import 'package:e_commerce_elect/src/feature/auth/cubit/auth_state.dart';
-import 'package:e_commerce_elect/src/feature/auth/view/screen/log_in_screen.dart';
 import 'package:e_commerce_elect/src/feature/auth/view/widget/custom_button_auth.dart';
 import 'package:e_commerce_elect/src/feature/auth/view/widget/gender_selection.dart';
 import 'package:e_commerce_elect/src/feature/auth/view/widget/text_form_field.dart';
@@ -42,7 +41,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return BlocProvider(
       create: (context) => AuthCubit(),
       child: Scaffold(
-        appBar: AppBar(leading: const Icon(Icons.arrow_back_ios)),
+        appBar: AppBar(title: const Text("Create account")),
         body: BlocConsumer<AuthCubit, AuthState>(
           listener: (context, state) {
             if (state is AuthFailure) {
@@ -59,10 +58,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   backgroundColor: Colors.green,
                 ),
               );
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const LogInScreen()),
-              );
+              Navigator.pop(context);
             }
           },
           builder: (context, state) {
@@ -165,13 +161,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         const Text("Already have an account? "),
                         IconButton(
                           onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (BuildContext context) =>
-                                    LogInScreen(),
-                              ),
-                            );
+                            Navigator.pop(context);
                           },
                           icon: const Icon(
                             Icons.arrow_right_alt_rounded,

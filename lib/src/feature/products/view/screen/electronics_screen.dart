@@ -1,13 +1,11 @@
-import 'package:e_commerce_elect/src/core/style/color_app.dart';
-import 'package:e_commerce_elect/src/core/widget/app_bar.dart';
-import 'package:e_commerce_elect/src/core/widget/drower.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:e_commerce_elect/src/core/widget/catalog_view.dart';
 import 'package:e_commerce_elect/src/feature/home/cubit/home_cubit.dart';
 import 'package:e_commerce_elect/src/feature/home/cubit/home_state.dart';
 import 'package:e_commerce_elect/src/feature/home/model/data/data_post.dart';
-import 'package:e_commerce_elect/src/feature/products/view/refactors/electronics_body.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:e_commerce_elect/src/feature/home/model/model/home_modle.dart';
+import 'package:e_commerce_elect/src/feature/details/view/screen/details_screen.dart';
 
 class ElectronicsScreen extends StatelessWidget {
   const ElectronicsScreen({
@@ -15,60 +13,45 @@ class ElectronicsScreen extends StatelessWidget {
     required this.endpoint,
     required this.title,
   });
-
-  final String endpoint;
-  final String title;
+  final String endpoint, title;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => ElectronicsCubit(DataElectronics())
-        ..getDataElectronicsCubit(endPoint: endpoint),
+      create: (_) =>
+          ElectronicsCubit(DataElectronics())
+            ..getDataElectronicsCubit(endPoint: endpoint),
       child: Scaffold(
-        backgroundColor: ColorsApp.kPrimaryColor,
-        drawer: const DrawerHome(),
-        appBar: appBarHome(
-            title: title,
-            ),
-        // bottomNavigationBar: ButtonNanBar(),
+        appBar: AppBar(title: Text(title)),
         body: BlocBuilder<ElectronicsCubit, ElectronicsState>(
           builder: (context, state) {
-            if (state is ElectronicsSuccess) {
-              return ListView.builder(
-                itemCount: state.getdataElectronics.length,
-                itemBuilder: (context, index) {
-                  return ElectronicsBody(
-                    modelElectronics: state.getdataElectronics[index],
-                    endPoint: endpoint,
-                  );
-                },
+            if (state is ElectronicsFailure)
+              return StoreMessage(
+                icon: Icons.cloud_off,
+                title: 'Collection unavailable',
+                detail: state.errorMessage,
+                onRetry: () => context
+                    .read<ElectronicsCubit>()
+                    .getDataElectronicsCubit(endPoint: endpoint),
               );
-            } else if (state is ElectronicsFailure) {
-              return Column(
-                children: [const Text("Fail"), Text(state.errorMessage)],
-              );
-            }
-            return Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Center(
-                    child: Text(
-                  "Loading...",
-                  style: TextStyle(color: Colors.grey, fontSize: 15),
-                )),
-                const SizedBox(height: 20),
-                SpinKitWave(
-                  size: 100.0,
-                  itemBuilder: (BuildContext context, int index) {
-                    return DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: index.isEven ? Colors.grey : Colors.blueGrey,
-                      ),
-                    );
-                  },
+            if (state is! ElectronicsSuccess)
+              return const Center(child: CircularProgressIndicator());
+            return CatalogView<ModelElectronics>(
+              products: state.getdataElectronics,
+              name: (p) => p.title,
+              price: (p) => p.price,
+              buildProduct: (p) => ProductTile(
+                name: p.title,
+                image: p.image,
+                price: 'USD ${p.price.toStringAsFixed(2)}',
+                caption: '★ ${p.rating.rate} · ${p.rating.count} reviews',
+                onOpen: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DetailsScreen(modelElectronics: p),
+                  ),
                 ),
-              ],
+              ),
             );
           },
         ),

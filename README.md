@@ -1,16 +1,24 @@
-# e_commerce_elect
+# Circuit
 
-A new Flutter project.
+A Flutter storefront for browsing electronics, clothing, jewelry and laptops.
+Explore the catalog as a guest, search within a department and sort by price.
+Sign in to save laptops to favorites, manage the shopping bag and view your account.
 
-## Getting Started
+<img src="docs/storefront.png" width="320" alt="Circuit home screen with the laptop collection and four departments">
 
-This project is a starting point for a Flutter application.
+## Run locally
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+flutter run
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Tests
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter test
+```
+
+The four general departments use Fake Store API for browsing. The laptop
+catalog, accounts, favorites and shopping bag use Elwekala. The bag subtotal
+uses the line totals returned by that service.

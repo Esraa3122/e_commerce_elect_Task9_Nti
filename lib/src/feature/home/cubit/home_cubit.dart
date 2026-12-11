@@ -3,20 +3,23 @@ import 'package:e_commerce_elect/src/feature/home/model/data/data_post.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ElectronicsCubit extends Cubit<ElectronicsState> {
-  ElectronicsCubit(DataElectronics dataElectronics) : super(ElectronicsInitial());
+  ElectronicsCubit(this.dataElectronics) : super(ElectronicsInitial());
+  final DataElectronics dataElectronics;
 
-    int index = 0;
-
-  void colorbar({required int value}){
-    index = value;
+  Future<void> getDataElectronicsCubit({required String endPoint}) async {
     emit(ElectronicsLoading());
-  }
-
-  final DataElectronics dataElectronics = DataElectronics();
-  void getDataElectronicsCubit({required String endPoint}) async {
-    emit(ElectronicsLoading());
-    var success = await dataElectronics.getDataElectronics(endPoint: endPoint);
-    emit(ElectronicsSuccess(getdataElectronics: success));
+    try {
+      final products = await dataElectronics.getDataElectronics(
+        endPoint: endPoint,
+      );
+      if (!isClosed) emit(ElectronicsSuccess(getdataElectronics: products));
+    } catch (_) {
+      if (!isClosed)
+        emit(
+          ElectronicsFailure(
+            errorMessage: 'Check your connection and try again.',
+          ),
+        );
+    }
   }
 }
-
