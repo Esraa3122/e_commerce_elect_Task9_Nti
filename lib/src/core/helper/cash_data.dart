@@ -1,10 +1,33 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-var getId = Cash.shared!.getString("esraa");
-var getTo = Cash.shared!.get("user");
 class Cash {
-  static SharedPreferences? shared;
-  static init() async {
-    shared = await SharedPreferences.getInstance();
+  static late SharedPreferences _preferences;
+
+  static Future<void> init() async {
+    _preferences = await SharedPreferences.getInstance();
+  }
+
+  static String? get token =>
+      _preferences.getStringList('session')?.first ??
+      _preferences.getString('token');
+
+  static String? get nationalId =>
+      _preferences.getStringList('session')?.last ??
+      _preferences.getString('esraa');
+
+  static String requireNationalId() {
+    final id = nationalId;
+    if (id == null || id.isEmpty) {
+      throw StateError('Please sign in first.');
+    }
+    return id;
+  }
+
+  static Future<void> saveSession(String token, String nationalId) async {
+    final saved = await _preferences.setStringList('session', [
+      token,
+      nationalId,
+    ]);
+    if (!saved) throw StateError('Could not save the session.');
   }
 }

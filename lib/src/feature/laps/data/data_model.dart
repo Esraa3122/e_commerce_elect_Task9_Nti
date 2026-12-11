@@ -11,12 +11,9 @@ class LapDataCat {
       if (repo.statusCode == 200) {
         List repoData = repo.data["product"];
         List<ModelLapCategory> listLap = repoData
-            .map(
-              (lap) => ModelLapCategory.fromJson(lap),
-            )
+            .map((lap) => ModelLapCategory.fromJson(lap))
             .toList();
-        // print(listLap[4].image);
-        log(listLap[4].image.toString());
+
         return listLap;
       }
     } on DioException catch (error) {

@@ -3,7 +3,6 @@ import 'package:e_commerce_elect/src/feature/cart/cubit/cart_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
@@ -12,9 +11,7 @@ class CartScreen extends StatelessWidget {
     return BlocProvider(
       create: (context) => CartCubit()..addToCartCubit(),
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text("Cards"),
-        ),
+        appBar: AppBar(title: const Text("Cart")),
         body: BlocBuilder<CartCubit, CartState>(
           builder: (context, state) {
             if (state is CartGetSuccess) {
@@ -24,16 +21,21 @@ class CartScreen extends StatelessWidget {
                   return Card(
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundImage:
-                            NetworkImage(state.listscaR[index].image),
+                        backgroundImage: NetworkImage(
+                          state.listscaR[index].image,
+                        ),
                       ),
-                      title: Text("${state.listscaR[index].price.toString()} :: ${state.listscaR[index].quantity.toString()}"),
-                      subtitle:
-                          Text(state.listscaR[index].totalPrice.toString()),
+                      title: Text(
+                        "${state.listscaR[index].price.toString()} :: ${state.listscaR[index].quantity.toString()}",
+                      ),
+                      subtitle: Text(
+                        state.listscaR[index].totalPrice.toString(),
+                      ),
                       trailing: IconButton(
                         onPressed: () {
-                          CartCubit.get(context)
-                              .removeFromCartCubit(productId: state.listscaR[index].id);
+                          CartCubit.get(context).removeFromCartCubit(
+                            productId: state.listscaR[index].id,
+                          );
                         },
                         icon: const Icon(
                           Icons.delete_forever,
@@ -45,9 +47,15 @@ class CartScreen extends StatelessWidget {
                 },
               );
             }
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            if (state is CartFailure) {
+              return Center(
+                child: TextButton(
+                  onPressed: context.read<CartCubit>().addToCartCubit,
+                  child: const Text('Could not load cart. Tap to retry.'),
+                ),
+              );
+            }
+            return const Center(child: CircularProgressIndicator());
           },
         ),
       ),

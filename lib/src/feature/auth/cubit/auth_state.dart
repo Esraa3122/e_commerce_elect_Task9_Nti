@@ -4,12 +4,14 @@ final class AuthInitial extends AuthState {}
 
 final class AuthLoading extends AuthState {}
 
+final class ChooseImage extends AuthState {}
+
 final class AuthSuccess extends AuthState {
-  final dynamic userData;
-  AuthSuccess({required this.userData });
+  AuthSuccess(this.message);
+  final String message;
 }
 
-final class ChooseImage extends AuthState {
+final class AuthFailure extends AuthState {
+  AuthFailure(this.message);
+  final String message;
 }
-
-final class AuthFailer extends AuthState {}

@@ -2,36 +2,39 @@ import 'package:e_commerce_elect/src/feature/cart/cubit/cart_state.dart';
 import 'package:e_commerce_elect/src/feature/cart/model/data/data_cart_.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-
 class CartCubit extends Cubit<CartState> {
   CartCubit() : super(CartInitial());
 
   final DataCart cart = DataCart();
   static CartCubit get(context) => BlocProvider.of(context);
 
-  addCartCubit({required String productId}) {
+  Future<void> addCartCubit({required String productId}) async {
     emit(CartLoading());
-    cart.addCart(productId: productId);
-    emit(CartSuccess());
+    try {
+      await cart.add(productId);
+      if (!isClosed) emit(CartSuccess());
+    } catch (_) {
+      if (!isClosed) emit(CartFailure());
+    }
   }
 
-   addToCartCubit() async {
+  Future<void> addToCartCubit() async {
     emit(CartLoading());
-    var success = await cart.getAlLCarts();
-    emit(CartGetSuccess(listscaR: success));
+    try {
+      final products = await cart.getAll();
+      if (!isClosed) emit(CartGetSuccess(listscaR: products));
+    } catch (_) {
+      if (!isClosed) emit(CartFailure());
+    }
   }
 
-   removeFromCartCubit({required String productId}) {
+  Future<void> removeFromCartCubit({required String productId}) async {
     emit(CartLoading());
-    cart.deletCart(productId: productId);
-    emit(CartDelete());
-    addToCartCubit();
-    
+    try {
+      await cart.remove(productId);
+      if (!isClosed) await addToCartCubit();
+    } catch (_) {
+      if (!isClosed) emit(CartFailure());
+    }
   }
-
-  //  updateCartCubit({required String productId, required int quantity}) {
-  //   emit(CartLoading());
-  //   cart.upDateCarts(id: productId, quantity: quantity);
-  //   addToCartCubit();
-  // }
 }

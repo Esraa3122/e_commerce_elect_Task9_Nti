@@ -5,10 +5,7 @@ class CustomButtomAuth extends StatelessWidget {
   final void Function()? onPressed;
   final String text;
 
-  const CustomButtomAuth({
-    super.key,
-    required this.text, this.onPressed,
-  });
+  const CustomButtomAuth({super.key, required this.text, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -17,14 +14,15 @@ class CustomButtomAuth extends StatelessWidget {
       child: MaterialButton(
         elevation: 5,
         splashColor: const Color.fromARGB(134, 255, 255, 255),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 20),
-        onPressed: () {
-          onPressed?.call();
-        },
+        onPressed: onPressed,
         color: Colors.blueGrey,
         minWidth: 300,
-        child: Text(text, style: const TextStyle(fontSize: SizeApp.s16, color: Colors.white),),
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: SizeApp.s16, color: Colors.white),
+        ),
       ),
     );
   }

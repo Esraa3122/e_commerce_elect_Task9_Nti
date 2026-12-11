@@ -3,27 +3,38 @@ import 'package:e_commerce_elect/src/feature/fav/data/data_fav.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class FavCubit extends Cubit<FavState> {
-  static FavCubit get(context) => BlocProvider.of(context);
   FavCubit() : super(FavInitial());
 
   final FavData favData = FavData();
-  addFavCubit({required String productId}) {
+  static FavCubit get(context) => BlocProvider.of(context);
+
+  Future<void> addFavCubit({required String productId}) async {
     emit(FavLoading());
-   favData.addFav(productId: productId);
-    emit(FavSuccess());
-    // getAllFav();
+    try {
+      await favData.add(productId);
+      if (!isClosed) emit(FavSuccess());
+    } catch (_) {
+      if (!isClosed) emit(FavFailure());
+    }
   }
 
-  getAllFav() async {
+  Future<void> getAllFav() async {
     emit(FavLoading());
-    var success = await favData.getAllFav();
-    emit(Favget(favorites: success));
+    try {
+      final products = await favData.getAll();
+      if (!isClosed) emit(Favget(favorites: products));
+    } catch (_) {
+      if (!isClosed) emit(FavFailure());
+    }
   }
 
- removeFromFavCubit({required String productId}){
+  Future<void> removeFromFavCubit({required String productId}) async {
     emit(FavLoading());
-    favData.deletFav(productId: productId);
-    // emit(FavDelet());
-    getAllFav();
+    try {
+      await favData.remove(productId);
+      if (!isClosed) await getAllFav();
+    } catch (_) {
+      if (!isClosed) emit(FavFailure());
+    }
   }
 }
