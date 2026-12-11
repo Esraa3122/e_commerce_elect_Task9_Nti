@@ -26,6 +26,7 @@ class ProfileModel {
     required this.profileUserModel,
   });
   factory ProfileModel.fromJSON(Map<String, dynamic> jsonData) {
-    return ProfileModel(profileUserModel: ProfileUserModel.fromJSON(jsonData["user"]));
+    return ProfileModel(
+        profileUserModel: ProfileUserModel.fromJSON(jsonData["user"]));
   }
 }

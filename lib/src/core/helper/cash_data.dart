@@ -13,6 +13,13 @@ class Cash {
     _preferences = await SharedPreferences.getInstance();
   }
 
+  static bool get welcomed => _preferences.getBool("circuit.welcomed") ?? false;
+  static Future<void> finishWelcome() async {
+    if (!await _preferences.setBool("circuit.welcomed", true)) {
+      throw StateError("Could not save welcome preference");
+    }
+  }
+
   static String? get token =>
       _preferences.getStringList('session')?.first ??
       _preferences.getString('token');

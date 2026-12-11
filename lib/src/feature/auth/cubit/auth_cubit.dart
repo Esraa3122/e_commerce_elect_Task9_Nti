@@ -22,18 +22,19 @@ class AuthCubit extends Cubit<AuthState> {
     required String gender,
     required String password,
     required String token,
-  }) => _submit(
-    () => authData.postData(
-      name: name,
-      email: email,
-      phone: phone,
-      nationalId: nationalId,
-      gender: gender,
-      password: password,
-      token: token,
-      profileImage: image == null ? null : base64Encode(image!),
-    ),
-  );
+  }) =>
+      _submit(
+        () => authData.postData(
+          name: name,
+          email: email,
+          phone: phone,
+          nationalId: nationalId,
+          gender: gender,
+          password: password,
+          token: token,
+          profileImage: image == null ? null : base64Encode(image!),
+        ),
+      );
 
   Future<void> login({required String email, required String password}) =>
       _submit(() => authData.loginData(email: email, password: password));

@@ -3,7 +3,7 @@ import 'package:e_commerce_elect/src/core/shopping/shop_product.dart';
 import 'package:e_commerce_elect/src/feature/cart/model/model/model_cart_.dart';
 import 'package:e_commerce_elect/src/feature/fav/model/model_fav.dart';
 
-/// Device-backed selections for the catalog whose IDs are not Elwekala IDs.
+/// Device-backed favorites and bag quantities for one shopper.
 class CatalogSelections {
   CatalogSelections(this._read, this._write);
   final String? Function(String) _read;

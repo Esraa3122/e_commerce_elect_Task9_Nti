@@ -13,8 +13,9 @@ class ProfileCubit extends Cubit<ProfileState> {
       final user = await dataProfile.getProfile();
       if (!isClosed) emit(ProfileSuccess(profileModel: user));
     } catch (_) {
-      if (!isClosed)
+      if (!isClosed) {
         emit(ProfileError(errorMessage: 'Could not load your profile.'));
+      }
     }
   }
 }
