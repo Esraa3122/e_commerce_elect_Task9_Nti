@@ -1,3 +1,4 @@
+import 'package:e_commerce_elect/src/core/widget/shopping_list_body.dart';
 import 'package:e_commerce_elect/src/feature/cart/view/cart_contents.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,10 +25,15 @@ class CartScreen extends StatelessWidget {
               );
             if (state is! CartGetSuccess)
               return const Center(child: CircularProgressIndicator());
-            return CartContents(
-              lines: state.listscaR,
-              onRemove: (id) =>
-                  context.read<CartCubit>().removeFromCartCubit(productId: id),
+            return ShoppingListBody(
+              unavailable: state.laptopsUnavailable,
+              onRetry: context.read<CartCubit>().addToCartCubit,
+              child: CartContents(
+                lines: state.listscaR,
+                onRemove: (product) => context
+                    .read<CartCubit>()
+                    .removeFromCartCubit(product: product),
+              ),
             );
           },
         ),

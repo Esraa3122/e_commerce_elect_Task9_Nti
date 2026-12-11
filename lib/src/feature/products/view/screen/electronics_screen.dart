@@ -1,3 +1,4 @@
+import 'package:e_commerce_elect/src/core/shopping/shop_product.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:e_commerce_elect/src/core/widget/catalog_view.dart';
@@ -18,9 +19,8 @@ class ElectronicsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          ElectronicsCubit(DataElectronics())
-            ..getDataElectronicsCubit(endPoint: endpoint),
+      create: (_) => ElectronicsCubit(DataElectronics())
+        ..getDataElectronicsCubit(endPoint: endpoint),
       child: Scaffold(
         appBar: AppBar(title: Text(title)),
         body: BlocBuilder<ElectronicsCubit, ElectronicsState>(
@@ -48,7 +48,17 @@ class ElectronicsScreen extends StatelessWidget {
                 onOpen: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => DetailsScreen(modelElectronics: p),
+                    builder: (_) => DetailsScreen(
+                      product: ShopProduct(
+                        id: p.id.toString(),
+                        name: p.title,
+                        image: p.image,
+                        price: p.price,
+                        fromCatalog: true,
+                      ),
+                      description: p.description,
+                      caption: '★ ${p.rating.rate} · ${p.rating.count} reviews',
+                    ),
                   ),
                 ),
               ),

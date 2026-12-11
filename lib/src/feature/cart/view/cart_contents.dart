@@ -5,16 +5,23 @@ import 'package:e_commerce_elect/src/feature/cart/model/model/model_cart_.dart';
 class CartContents extends StatelessWidget {
   const CartContents({super.key, required this.lines, required this.onRemove});
   final List<ModelCaerts> lines;
-  final ValueChanged<String> onRemove;
+  final ValueChanged<ModelCaerts> onRemove;
   @override
   Widget build(BuildContext context) {
     if (lines.isEmpty)
       return const StoreMessage(
         icon: Icons.shopping_bag_outlined,
         title: 'Your bag is empty',
-        detail: 'Add a laptop to see it here.',
+        detail: 'Add a product to see it here.',
       );
-    final subtotal = lines.fold<num>(0, (sum, line) => sum + line.totalPrice);
+    final subtotals = <bool, num>{};
+    for (final line in lines) {
+      subtotals.update(
+        line.fromCatalog,
+        (sum) => sum + line.totalPrice,
+        ifAbsent: () => line.totalPrice,
+      );
+    }
     return SafeArea(
       child: Column(
         children: [
@@ -36,13 +43,13 @@ class CartContents extends StatelessWidget {
                     ),
                     title: Text(line.name),
                     subtitle: Text(
-                      'Qty ${line.quantity} × ${line.price.toStringAsFixed(2)}\nLine total: ${line.totalPrice.toStringAsFixed(2)}',
+                      'Qty ${line.quantity} × ${line.formatPrice(line.price)}\nLine total: ${line.formatPrice(line.totalPrice)}',
                     ),
                     isThreeLine: true,
                     trailing: IconButton(
                       tooltip: 'Remove one from bag',
                       icon: const Icon(Icons.remove_circle_outline),
-                      onPressed: () => onRemove(line.id),
+                      onPressed: () => onRemove(line),
                     ),
                   ),
                 );
@@ -50,26 +57,34 @@ class CartContents extends StatelessWidget {
             ),
           ),
           const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Subtotal',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          for (final entry in subtotals.entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      subtotals.length == 1
+                          ? 'Subtotal'
+                          : entry.key
+                              ? 'Catalog subtotal'
+                              : 'Laptops subtotal',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
-                Text(
-                  subtotal.toStringAsFixed(2),
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                  Text(
+                    '${entry.key ? "USD " : ""}${entry.value.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

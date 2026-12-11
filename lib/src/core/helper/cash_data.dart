@@ -1,7 +1,13 @@
+import 'package:e_commerce_elect/src/core/shopping/catalog_selections.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Cash {
   static late SharedPreferences _preferences;
+
+  static final selections = CatalogSelections(
+    (key) => _preferences.getString(key),
+    (key, value) => _preferences.setString(key, value),
+  );
 
   static Future<void> init() async {
     _preferences = await SharedPreferences.getInstance();

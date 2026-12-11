@@ -11,7 +11,8 @@ final class FavSuccess extends FavState {}
 final class Favget extends FavState {
   final List<ModelFav> favorites;
 
-  Favget({required this.favorites});
+  final bool laptopsUnavailable;
+  Favget({required this.favorites, this.laptopsUnavailable = false});
 }
 
 final class FavDelet extends FavState {}

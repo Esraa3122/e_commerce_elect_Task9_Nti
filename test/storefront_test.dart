@@ -94,12 +94,15 @@ void main() {
   testWidgets('bag shows its empty state and line totals', (tester) async {
     String? removed;
     Future<void> show(List<ModelCaerts> lines) => tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: CartContents(lines: lines, onRemove: (id) => removed = id),
-        ),
-      ),
-    );
+          MaterialApp(
+            home: Scaffold(
+              body: CartContents(
+                lines: lines,
+                onRemove: (line) => removed = line.id,
+              ),
+            ),
+          ),
+        );
     await show([]);
     expect(find.text('Your bag is empty'), findsOneWidget);
     await show([
@@ -126,4 +129,47 @@ void main() {
     await tester.tap(find.byTooltip('Remove one from bag').first);
     expect(removed, 'a');
   });
+
+  testWidgets(
+    'mixed bag preserves both subtotal currencies and removal sources',
+    (tester) async {
+      final laptop = ModelCaerts(
+        id: '1',
+        name: 'Laptop',
+        status: '',
+        image: '',
+        price: 200,
+        quantity: 1,
+        totalPrice: 200,
+      );
+      final headphones = ModelCaerts(
+        id: '1',
+        fromCatalog: true,
+        name: 'Headphones',
+        status: '',
+        image: '',
+        price: 12.5,
+        quantity: 2,
+        totalPrice: 25,
+      );
+      ModelCaerts? removed;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CartContents(
+              lines: [laptop, headphones],
+              onRemove: (line) => removed = line,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('200.00'), findsOneWidget);
+      expect(find.text('USD 25.00'), findsOneWidget);
+      expect(find.text('225.00'), findsNothing);
+      await tester.tap(find.byTooltip('Remove one from bag').last);
+      expect(removed, same(headphones));
+      await tester.tap(find.byTooltip('Remove one from bag').first);
+      expect(removed, same(laptop));
+    },
+  );
 }

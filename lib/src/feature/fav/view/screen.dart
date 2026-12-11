@@ -1,3 +1,4 @@
+import 'package:e_commerce_elect/src/core/widget/shopping_list_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:e_commerce_elect/src/core/widget/catalog_view.dart';
@@ -27,35 +28,39 @@ class FavScreen extends StatelessWidget {
               return const StoreMessage(
                 icon: Icons.favorite_border,
                 title: 'No saved items yet',
-                detail: 'Tap the heart on a laptop to save it here.',
+                detail: 'Tap the heart on a product to save it here.',
               );
-            return ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: state.favorites.length,
-              separatorBuilder: (_, index) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final item = state.favorites[index];
-                return Card(
-                  color: Colors.white,
-                  elevation: 0,
-                  child: ListTile(
-                    leading: SizedBox(
-                      width: 50,
-                      height: 50,
-                      child: StoreImage(item.image),
+            return ShoppingListBody(
+              unavailable: state.laptopsUnavailable,
+              onRetry: context.read<FavCubit>().getAllFav,
+              child: ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: state.favorites.length,
+                separatorBuilder: (_, index) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final item = state.favorites[index];
+                  return Card(
+                    color: Colors.white,
+                    elevation: 0,
+                    child: ListTile(
+                      leading: SizedBox(
+                        width: 50,
+                        height: 50,
+                        child: StoreImage(item.image),
+                      ),
+                      title: Text(item.name),
+                      subtitle: Text(item.formatPrice(item.price)),
+                      trailing: IconButton(
+                        tooltip: 'Remove from favorites',
+                        icon: const Icon(Icons.favorite),
+                        onPressed: () => context
+                            .read<FavCubit>()
+                            .removeFromFavCubit(product: item),
+                      ),
                     ),
-                    title: Text(item.name),
-                    subtitle: Text(item.price.toStringAsFixed(2)),
-                    trailing: IconButton(
-                      tooltip: 'Remove from favorites',
-                      icon: const Icon(Icons.favorite),
-                      onPressed: () => context
-                          .read<FavCubit>()
-                          .removeFromFavCubit(productId: item.id),
-                    ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             );
           },
         ),

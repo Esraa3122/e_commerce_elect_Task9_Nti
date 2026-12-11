@@ -10,7 +10,8 @@ final class CartSuccess extends CartState {}
 
 final class CartGetSuccess extends CartState {
   final List<ModelCaerts> listscaR;
-  CartGetSuccess({required this.listscaR});
+  final bool laptopsUnavailable;
+  CartGetSuccess({required this.listscaR, this.laptopsUnavailable = false});
 }
 
 final class CartDelete extends CartState {}
